@@ -1,0 +1,87 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Coach {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  teams        Team[]
+}
+
+model Team {
+  id        String     @id @default(cuid())
+  coachId   String
+  coach     Coach      @relation(fields: [coachId], references: [id], onDelete: Cascade)
+  name      String
+  sport     String     @default("football")
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  players   Player[]
+  playbooks Playbook[]
+
+  @@index([coachId])
+}
+
+model Player {
+  id           String          @id @default(cuid())
+  teamId       String
+  team         Team            @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  name         String
+  jerseyNumber Int?
+  position     String
+  shareToken   String          @unique @default(cuid())
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  shares       PlaybookShare[]
+
+  @@index([teamId])
+}
+
+model Playbook {
+  id          String          @id @default(cuid())
+  teamId      String
+  team        Team            @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  plays       Play[]
+  shares      PlaybookShare[]
+
+  @@index([teamId])
+}
+
+model Play {
+  id          String   @id @default(cuid())
+  playbookId  String
+  playbook    Playbook @relation(fields: [playbookId], references: [id], onDelete: Cascade)
+  name        String
+  notes       String?
+  diagramData Json
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([playbookId, order])
+}
+
+model PlaybookShare {
+  id         String   @id @default(cuid())
+  playbookId String
+  playbook   Playbook @relation(fields: [playbookId], references: [id], onDelete: Cascade)
+  playerId   String
+  player     Player   @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  sharedAt   DateTime @default(now())
+
+  @@unique([playbookId, playerId])
+  @@index([playerId])
+}
