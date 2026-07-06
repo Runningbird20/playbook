@@ -164,7 +164,7 @@ export function PlayEditor({
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [deleteSelection]);
+  }, [deleteSelection, setDraft]);
 
   function stagePoint(e: Konva.KonvaEventObject<MouseEvent | TouchEvent>) {
     const pos = e.target.getStage()?.getPointerPosition();
